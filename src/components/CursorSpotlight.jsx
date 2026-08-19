@@ -1,58 +1,145 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 export default function CursorSpotlight() {
-  const [pos, setPos] = useState({ x: -100, y: -100 });
-  const [cursorPos, setCursorPos] = useState({ x: -100, y: -100 });
+  const canvasRef = useRef(null);
 
   useEffect(() => {
-    let mouseX = -100;
-    let mouseY = -100;
-    let currentX = -100;
-    let currentY = -100;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animationFrameId;
+    let particles = [];
+    let mouse = { x: -100, y: -100, isMoving: false };
+    let lastMouse = { x: -100, y: -100 };
+
+    const resizeCanvas = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Particle Class for Glowing Smoke Puff Effect
+    class SmokeParticle {
+      constructor(x, y) {
+        this.x = x + (Math.random() - 0.5) * 8;
+        this.y = y + (Math.random() - 0.5) * 8;
+        // Smoke rises gently upwards and spreads outwards
+        this.vx = (Math.random() - 0.5) * 1.2;
+        this.vy = -Math.random() * 1.5 - 0.4;
+        this.size = Math.random() * 12 + 8;
+        this.maxSize = this.size + Math.random() * 25 + 15;
+        this.alpha = 0.55;
+        this.fadeRate = Math.random() * 0.012 + 0.008;
+        
+        // Color Palette (Indigo, Royal Cyan, Glowing Violet)
+        const colors = [
+          { r: 79, g: 70, b: 229 },   // Indigo
+          { r: 6, g: 182, b: 212 },   // Cyan
+          { r: 139, g: 92, b: 246 },  // Violet
+        ];
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.size += 0.4; // Smoke expands as it rises
+        this.alpha -= this.fadeRate; // Fades out smoothly
+      }
+
+      draw(ctx) {
+        if (this.alpha <= 0) return;
+        ctx.save();
+        ctx.beginPath();
+        
+        // Soft Radial Gradient Puff
+        const gradient = ctx.createRadialGradient(
+          this.x, this.y, 0,
+          this.x, this.y, this.size
+        );
+        gradient.addColorStop(0, `rgba(${this.color.r}, ${this.color.g}, ${this.color.b}, ${this.alpha})`);
+        gradient.addColorStop(0.5, `rgba(${this.color.r}, ${this.color.g}, ${this.color.b}, ${this.alpha * 0.4})`);
+        gradient.addColorStop(1, `rgba(${this.color.r}, ${this.color.g}, ${this.color.b}, 0)`);
+
+        ctx.fillStyle = gradient;
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
 
     const handleMouseMove = (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      setCursorPos({ x: e.clientX, y: e.clientY });
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+
+      // Calculate distance moved
+      const dx = mouse.x - lastMouse.x;
+      const dy = mouse.y - lastMouse.y;
+      const dist = Math.hypot(dx, dy);
+
+      // Spawn 2-4 smoke puffs on movement
+      if (dist > 3) {
+        const count = Math.min(Math.floor(dist / 4), 4);
+        for (let i = 0; i < count; i++) {
+          particles.push(new SmokeParticle(mouse.x, mouse.y));
+        }
+        lastMouse.x = mouse.x;
+        lastMouse.y = mouse.y;
+      }
     };
 
     window.addEventListener('mousemove', handleMouseMove);
 
-    let animId;
-    const updatePosition = () => {
-      // Smooth lerp interpolation for natural trailing inertia
-      currentX += (mouseX - currentX) * 0.12;
-      currentY += (mouseY - currentY) * 0.12;
-      setPos({ x: currentX, y: currentY });
-      animId = requestAnimationFrame(updatePosition);
+    // Animation Loop
+    const render = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Ambient Mouse Light Spotlight Background Glow
+      if (mouse.x > 0 && mouse.y > 0) {
+        const ambientGlow = ctx.createRadialGradient(
+          mouse.x, mouse.y, 0,
+          mouse.x, mouse.y, 450
+        );
+        ambientGlow.addColorStop(0, 'rgba(79, 70, 229, 0.12)');
+        ambientGlow.addColorStop(0.5, 'rgba(6, 182, 212, 0.08)');
+        ambientGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+        ctx.fillStyle = ambientGlow;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // Update & Draw Smoke Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.update();
+        p.draw(ctx);
+
+        if (p.alpha <= 0 || p.size >= p.maxSize) {
+          particles.splice(i, 1);
+        }
+      }
+
+      animationFrameId = requestAnimationFrame(render);
     };
 
-    animId = requestAnimationFrame(updatePosition);
+    render();
 
     return () => {
+      window.removeEventListener('resize', resizeCanvas);
       window.removeEventListener('mousemove', handleMouseMove);
-      cancelAnimationFrame(animId);
+      cancelAnimationFrame(animationFrameId);
     };
   }, []);
 
   return (
-    <>
-      {/* 1. Large Ambient Blue/Cyan Radial Light Spotlight Following Cursor */}
-      <div
-        className="fixed inset-0 pointer-events-none z-30 transition-opacity duration-300"
-        style={{
-          background: `radial-gradient(550px circle at ${pos.x}px ${pos.y}px, rgba(79, 70, 229, 0.16), rgba(6, 182, 212, 0.12), transparent 70%)`,
-        }}
-      />
-
-      {/* 2. Interactive Glowing Blue Cursor Ring Follower */}
-      <div
-        className="fixed pointer-events-none z-50 w-8 h-8 rounded-full border-2 border-indigo-500/60 bg-cyan-400/20 backdrop-blur-[1px] shadow-[0_0_15px_rgba(6,182,212,0.5)] -translate-x-1/2 -translate-y-1/2 transition-transform duration-75 ease-out hidden sm:block"
-        style={{
-          left: `${cursorPos.x}px`,
-          top: `${cursorPos.y}px`,
-        }}
-      />
-    </>
+    <canvas
+      ref={canvasRef}
+      className="fixed inset-0 pointer-events-none z-30 overflow-hidden"
+    />
   );
 }
