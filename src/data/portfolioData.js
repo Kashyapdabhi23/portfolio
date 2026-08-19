@@ -83,23 +83,23 @@ export const projectsData = [
     ],
     screenshots: [
       {
-        url: "/screenshots/gyansetu/gyansetu_1.jpg",
+        url: "./screenshots/gyansetu/gyansetu_1.jpg",
         caption: "Shreeji GyanSetu — Home Screen & Enrolled Courses Progress",
       },
       {
-        url: "/screenshots/gyansetu/gyansetu_2.jpg",
+        url: "./screenshots/gyansetu/gyansetu_2.jpg",
         caption: "Shreeji GyanSetu — All Courses Directory & Category Filter",
       },
       {
-        url: "/screenshots/gyansetu/gyansetu_3.jpg",
+        url: "./screenshots/gyansetu/gyansetu_3.jpg",
         caption: "Shreeji GyanSetu — Video Lesson Player & Lecture Notes Download",
       },
       {
-        url: "/screenshots/gyansetu/gyansetu_4.jpg",
+        url: "./screenshots/gyansetu/gyansetu_4.jpg",
         caption: "Shreeji GyanSetu — Instructor Dashboard & Student Enrolment Analytics",
       },
       {
-        url: "/screenshots/gyansetu/gyansetu_5.jpg",
+        url: "./screenshots/gyansetu/gyansetu_5.jpg",
         caption: "Shreeji GyanSetu — User Profile & Official Completion Certificates",
       },
     ],
@@ -126,35 +126,35 @@ export const projectsData = [
     ],
     screenshots: [
       {
-        url: "/screenshots/spendfix/spendfix_1.jpg",
+        url: "./screenshots/spendfix/spendfix_1.jpg",
         caption: "SpendFix — Home Records & Wallet Balance Tracker",
       },
       {
-        url: "/screenshots/spendfix/spendfix_2.jpg",
+        url: "./screenshots/spendfix/spendfix_2.jpg",
         caption: "SpendFix — Add Transaction Sheet & Category Selector",
       },
       {
-        url: "/screenshots/spendfix/spendfix_3.jpg",
+        url: "./screenshots/spendfix/spendfix_3.jpg",
         caption: "SpendFix — Financial Analytics Donut Chart & Breakdown",
       },
       {
-        url: "/screenshots/spendfix/spendfix_4.jpg",
+        url: "./screenshots/spendfix/spendfix_4.jpg",
         caption: "SpendFix — Daily Expense Report & Limit Gauge Alert",
       },
       {
-        url: "/screenshots/spendfix/spendfix_5.jpg",
+        url: "./screenshots/spendfix/spendfix_5.jpg",
         caption: "SpendFix — Invoice Export Preview & PDF/CSV Download",
       },
       {
-        url: "/screenshots/spendfix/spendfix_6.jpg",
+        url: "./screenshots/spendfix/spendfix_6.jpg",
         caption: "SpendFix — Advanced Transaction Filter & Search",
       },
       {
-        url: "/screenshots/spendfix/spendfix_7.jpg",
+        url: "./screenshots/spendfix/spendfix_7.jpg",
         caption: "SpendFix — Category Manager & Custom Budget Limits",
       },
       {
-        url: "/screenshots/spendfix/spendfix_8.jpg",
+        url: "./screenshots/spendfix/spendfix_8.jpg",
         caption: "SpendFix — Profile Settings & Cloud Sync Status",
       },
     ],
@@ -179,27 +179,27 @@ export const projectsData = [
     ],
     screenshots: [
       {
-        url: "/screenshots/swasthaflex/swasthaflex_1.jpg",
+        url: "./screenshots/swasthaflex/swasthaflex_1.jpg",
         caption: "SwasthaFlex — Stretch Coach Home & Daily Score",
       },
       {
-        url: "/screenshots/swasthaflex/swasthaflex_2.jpg",
+        url: "./screenshots/swasthaflex/swasthaflex_2.jpg",
         caption: "SwasthaFlex — Targeted Exercise Categories",
       },
       {
-        url: "/screenshots/swasthaflex/swasthaflex_3.jpg",
+        url: "./screenshots/swasthaflex/swasthaflex_3.jpg",
         caption: "SwasthaFlex — 7-Day Rehab Challenges & Checklists",
       },
       {
-        url: "/screenshots/swasthaflex/swasthaflex_4.jpg",
+        url: "./screenshots/swasthaflex/swasthaflex_4.jpg",
         caption: "SwasthaFlex — Mobility Journey Progress & 371 Mins Stats",
       },
       {
-        url: "/screenshots/swasthaflex/swasthaflex_5.jpg",
+        url: "./screenshots/swasthaflex/swasthaflex_5.jpg",
         caption: "SwasthaFlex — Active Workout Routine & AI Voice Guide",
       },
       {
-        url: "/screenshots/swasthaflex/swasthaflex_6.jpg",
+        url: "./screenshots/swasthaflex/swasthaflex_6.jpg",
         caption: "SwasthaFlex — User Profile & Personal Fitness Goals",
       },
     ],
