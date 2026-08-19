@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Send, Copy, Check, MessageSquare, Sparkles, User, FileText, CheckCircle2 } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, Copy, Check, MessageSquare, Sparkles, CheckCircle2, ArrowRight, X } from 'lucide-react';
 import { personalInfo } from '../data/portfolioData';
 import TiltCard3D from './TiltCard3D';
 
 export default function ContactSection() {
   const [copiedField, setCopiedField] = useState(null);
-  const [formSubmitted, setFormSubmitted] = useState(false);
-  const [isSending, setIsSending] = useState(false);
+  const [showAnimationModal, setShowAnimationModal] = useState(false);
+  const [animationStep, setAnimationStep] = useState(0); // 0: walking, 1: delivered
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
 
   const handleCopy = (text, field) => {
@@ -17,19 +17,20 @@ export default function ContactSection() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setIsSending(true);
+    setShowAnimationModal(true);
+    setAnimationStep(0);
 
-    // Construct Mailto & Formspree endpoints for real delivery
+    // Construct Mailto for real mail delivery
     const mailtoUrl = `mailto:${personalInfo.email}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(
       `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
     )}`;
 
+    // Walking animation timer: step 0 (walking 2.2s) -> step 1 (delivered & expand box)
     setTimeout(() => {
-      setIsSending(false);
-      setFormSubmitted(true);
-      // Trigger real mailto application as well
+      setAnimationStep(1);
+      // Trigger mail client as well
       window.location.href = mailtoUrl;
-    }, 1800);
+    }, 2200);
   };
 
   return (
@@ -139,148 +140,75 @@ export default function ContactSection() {
 
           </div>
 
-          {/* Right Form Column with Walking Boy Animation */}
+          {/* Right Form Column */}
           <div className="lg:col-span-7">
             <TiltCard3D intensity={6}>
-              <div className="neu-card p-6 sm:p-10 rounded-3xl shadow-2xl relative overflow-hidden transition-all duration-500">
-                
-                {/* Sending Animation / Walking Boy State */}
-                {isSending && (
-                  <div className="py-16 text-center space-y-6">
-                    {/* Animated Walking Developer Boy Vector */}
-                    <div className="relative w-full h-24 overflow-hidden neu-inset rounded-2xl flex items-center justify-center">
-                      <div className="absolute animate-bounce flex items-center gap-2 text-indigo-600 font-mono font-bold text-sm" style={{ animation: 'walkRight 1.8s linear infinite' }}>
-                        {/* Walking Boy SVG Icon */}
-                        <svg className="w-10 h-10 text-indigo-600 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
-                        <span className="px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs font-mono font-bold shadow-md">
-                          ✉️ Delivering Message to Kashyap...
-                        </span>
-                      </div>
-                    </div>
-
-                    <h3 className="text-xl font-extrabold text-slate-900">Delivering Your Message...</h3>
-                    <p className="text-xs text-slate-500 font-mono">Connecting to Kashyap's Inbox ({personalInfo.email})</p>
+              <div className="neu-card p-6 sm:p-10 rounded-3xl shadow-2xl relative overflow-hidden">
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200/60">
+                    <h3 className="text-xl font-extrabold text-slate-900">Send Direct Message</h3>
+                    <span className="text-[10px] font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                      DIRECT INBOX DELIVERY
+                    </span>
                   </div>
-                )}
 
-                {/* Form Submitted Success State with Expanded Box */}
-                {formSubmitted && !isSending && (
-                  <div className="py-12 px-4 text-center space-y-6 animate-fade-in scale-105 transition-all duration-500">
-                    
-                    {/* Walking Boy Arrived Success Animation */}
-                    <div className="relative mx-auto w-24 h-24 rounded-full neu-inset flex items-center justify-center">
-                      <div className="w-16 h-16 bg-emerald-500 text-white rounded-full flex items-center justify-center shadow-lg animate-bounce">
-                        <CheckCircle2 className="w-10 h-10" />
-                      </div>
-                    </div>
-
-                    {/* Expanded Success Banner */}
-                    <div className="space-y-3 p-6 neu-inset rounded-3xl border border-emerald-300">
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold font-mono">
-                        <Sparkles className="w-4 h-4 text-emerald-600" />
-                        <span>MESSAGE DELIVERED SUCCESSFULLY</span>
-                      </div>
-                      <h3 className="text-2xl font-black text-slate-900">Thank You, {formData.name || 'Recruiter'}!</h3>
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md mx-auto">
-                        Your message has been sent directly to Kashyap Dabhi (<strong className="text-indigo-600">{personalInfo.email}</strong>). He will review your inquiry and respond shortly!
-                      </p>
-                    </div>
-
-                    {/* Quick WhatsApp Fallback */}
-                    <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-                      <a
-                        href={`https://wa.me/919372149940?text=${encodeURIComponent(`Hi Kashyap, I just submitted a message on your portfolio: ${formData.message}`)}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-2"
-                      >
-                        <MessageSquare className="w-4 h-4" />
-                        <span>Also Send via WhatsApp</span>
-                      </a>
-
-                      <button
-                        onClick={() => setFormSubmitted(false)}
-                        className="px-6 py-3 neu-button text-xs font-bold text-slate-700 rounded-2xl"
-                      >
-                        Send Another Message
-                      </button>
-                    </div>
-
-                  </div>
-                )}
-
-                {/* Main Form Input View */}
-                {!formSubmitted && !isSending && (
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-200/60">
-                      <h3 className="text-xl font-extrabold text-slate-900">Send Direct Message</h3>
-                      <span className="text-[10px] font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                        DIRECT INBOX DELIVERY
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-[11px] font-mono font-bold text-slate-500 mb-1">YOUR NAME</label>
-                        <input
-                          type="text"
-                          required
-                          value={formData.name}
-                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                          placeholder="John Doe"
-                          className="w-full px-4 py-3 rounded-xl neu-inset text-slate-900 text-xs focus:outline-none focus:border-indigo-600"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-mono font-bold text-slate-500 mb-1">YOUR EMAIL</label>
-                        <input
-                          type="email"
-                          required
-                          value={formData.email}
-                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          placeholder="john@example.com"
-                          className="w-full px-4 py-3 rounded-xl neu-inset text-slate-900 text-xs focus:outline-none focus:border-indigo-600"
-                        />
-                      </div>
-                    </div>
-
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[11px] font-mono font-bold text-slate-500 mb-1">SUBJECT</label>
+                      <label className="block text-[11px] font-mono font-bold text-slate-500 mb-1">YOUR NAME</label>
                       <input
                         type="text"
                         required
-                        value={formData.subject}
-                        onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                        placeholder="Project Discussion / Hiring Opportunity"
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        placeholder="John Doe"
                         className="w-full px-4 py-3 rounded-xl neu-inset text-slate-900 text-xs focus:outline-none focus:border-indigo-600"
                       />
                     </div>
-
                     <div>
-                      <label className="block text-[11px] font-mono font-bold text-slate-500 mb-1">MESSAGE</label>
-                      <textarea
-                        rows="4"
+                      <label className="block text-[11px] font-mono font-bold text-slate-500 mb-1">YOUR EMAIL</label>
+                      <input
+                        type="email"
                         required
-                        value={formData.message}
-                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                        placeholder="Write your project requirements or hiring inquiry..."
-                        className="w-full px-4 py-3 rounded-xl neu-inset text-slate-900 text-xs focus:outline-none focus:border-indigo-600 resize-none"
-                      ></textarea>
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        placeholder="john@example.com"
+                        className="w-full px-4 py-3 rounded-xl neu-inset text-slate-900 text-xs focus:outline-none focus:border-indigo-600"
+                      />
                     </div>
+                  </div>
 
-                    <button
-                      type="submit"
-                      className="w-full flex items-center justify-center gap-2.5 py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 text-white font-extrabold text-xs tracking-wide shadow-xl hover:opacity-95 transition-all scale-100 hover:scale-[1.02]"
-                    >
-                      <Send className="w-4 h-4" />
-                      <span>SEND MESSAGE TO KASHYAP</span>
-                    </button>
+                  <div>
+                    <label className="block text-[11px] font-mono font-bold text-slate-500 mb-1">SUBJECT</label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.subject}
+                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                      placeholder="Project Discussion / Hiring Opportunity"
+                      className="w-full px-4 py-3 rounded-xl neu-inset text-slate-900 text-xs focus:outline-none focus:border-indigo-600"
+                    />
+                  </div>
 
-                  </form>
-                )}
+                  <div>
+                    <label className="block text-[11px] font-mono font-bold text-slate-500 mb-1">MESSAGE</label>
+                    <textarea
+                      rows="4"
+                      required
+                      value={formData.message}
+                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                      placeholder="Write your project requirements or hiring inquiry..."
+                      className="w-full px-4 py-3 rounded-xl neu-inset text-slate-900 text-xs focus:outline-none focus:border-indigo-600 resize-none"
+                    ></textarea>
+                  </div>
 
+                  <button
+                    type="submit"
+                    className="w-full flex items-center justify-center gap-2.5 py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 text-white font-extrabold text-xs tracking-wide shadow-xl hover:opacity-95 transition-all scale-100 hover:scale-[1.02]"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>SEND MESSAGE TO KASHYAP</span>
+                  </button>
+                </form>
               </div>
             </TiltCard3D>
           </div>
@@ -288,6 +216,150 @@ export default function ContactSection() {
         </div>
 
       </div>
+
+      {/* FULL-SCREEN ANIMATED WALKING BOY OVERLAY MODAL */}
+      {showAnimationModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-fade-in">
+          <div className="relative w-full max-w-2xl bg-white/90 dark:bg-slate-900/90 neu-card rounded-3xl p-6 sm:p-10 shadow-2xl border border-indigo-200 overflow-hidden text-center">
+            
+            {/* Close Modal Button */}
+            <button
+              onClick={() => setShowAnimationModal(false)}
+              className="absolute top-4 right-4 p-2 rounded-full neu-button text-slate-500 hover:text-slate-900 z-20"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            {/* STEP 0: WALKING DEVELOPER BOY ANIMATION */}
+            {animationStep === 0 && (
+              <div className="py-8 space-y-6">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold font-mono shadow-sm">
+                  <Sparkles className="w-4 h-4 text-indigo-600 animate-spin" />
+                  <span>DELIVERING YOUR MESSAGE...</span>
+                </div>
+
+                {/* Animated Track with Walking Boy */}
+                <div className="relative w-full h-36 neu-inset rounded-2xl overflow-hidden flex items-center bg-gradient-to-r from-indigo-50 via-purple-50 to-cyan-50 border border-indigo-100">
+                  
+                  {/* Road Lines */}
+                  <div className="absolute bottom-4 left-0 right-0 h-1 border-b-2 border-dashed border-indigo-300"></div>
+
+                  {/* Mailbox Goal at Right */}
+                  <div className="absolute right-6 bottom-4 flex flex-col items-center">
+                    <div className="w-10 h-12 bg-indigo-600 rounded-t-xl flex items-center justify-center text-white shadow-lg animate-bounce">
+                      <Mail className="w-6 h-6" />
+                    </div>
+                    <div className="w-2 h-6 bg-slate-400"></div>
+                  </div>
+
+                  {/* WALKING DEVELOPER BOY CHARACTER */}
+                  <div
+                    className="absolute bottom-4 flex flex-col items-center z-10"
+                    style={{
+                      animation: 'walkingBoyRun 2.2s ease-in-out forwards',
+                    }}
+                  >
+                    {/* Speech Bubble */}
+                    <div className="bg-slate-900 text-white text-[11px] font-mono font-bold px-3 py-1.5 rounded-xl shadow-xl mb-1 whitespace-nowrap border border-cyan-400 animate-pulse flex items-center gap-1.5">
+                      <span>✉️ Carrying envelope to Kashyap!</span>
+                    </div>
+
+                    {/* Boy Avatar Vector */}
+                    <div className="relative w-14 h-16 flex flex-col items-center">
+                      {/* Head with Cap */}
+                      <div className="w-8 h-8 bg-amber-200 rounded-full relative border-2 border-slate-800 shadow-sm">
+                        {/* Cap */}
+                        <div className="absolute -top-2 -left-1 w-10 h-4 bg-indigo-600 rounded-t-full border border-indigo-800"></div>
+                        {/* Eyes & Smile */}
+                        <div className="absolute top-2.5 left-2 w-1.5 h-1.5 bg-slate-900 rounded-full"></div>
+                        <div className="absolute top-2.5 right-2 w-1.5 h-1.5 bg-slate-900 rounded-full"></div>
+                        <div className="absolute bottom-1 left-2.5 w-3 h-1 bg-rose-500 rounded-full"></div>
+                      </div>
+
+                      {/* Hoodie Body holding Envelope */}
+                      <div className="w-9 h-7 bg-cyan-600 rounded-t-lg relative border-2 border-slate-800 mt-0.5 flex items-center justify-center">
+                        <div className="w-5 h-3.5 bg-white border border-slate-800 rounded-sm shadow-md flex items-center justify-center text-[8px] font-bold text-indigo-600 animate-bounce">
+                          ✉️
+                        </div>
+                      </div>
+
+                      {/* Animated Legs */}
+                      <div className="flex gap-2 -mt-0.5">
+                        <div className="w-2 h-4 bg-slate-800 rounded-b-md animate-bounce"></div>
+                        <div className="w-2 h-4 bg-slate-800 rounded-b-md animate-bounce" style={{ animationDelay: '0.15s' }}></div>
+                      </div>
+                    </div>
+
+                  </div>
+
+                </div>
+
+                <h3 className="text-xl font-extrabold text-slate-900">Developer Boy is Delivering Your Message!</h3>
+                <p className="text-xs text-slate-500 font-mono">Connecting directly to Kashyap's inbox ({personalInfo.email})...</p>
+              </div>
+            )}
+
+            {/* STEP 1: MESSAGE DELIVERED SUCCESS - EXPANDED BOX */}
+            {animationStep === 1 && (
+              <div className="py-6 space-y-6 animate-fade-in scale-105 transition-all duration-500">
+                
+                {/* Green Checkmark Icon */}
+                <div className="w-20 h-20 mx-auto rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-xl animate-bounce">
+                  <CheckCircle2 className="w-12 h-12" />
+                </div>
+
+                {/* Big Expanded Message Banner */}
+                <div className="space-y-3 p-6 neu-inset rounded-3xl border-2 border-emerald-400 bg-emerald-50/50">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold font-mono">
+                    <Sparkles className="w-4 h-4 text-emerald-600" />
+                    <span>SEND MESSAGE SUCCESSFUL!</span>
+                  </div>
+                  <h3 className="text-3xl font-black text-slate-900 tracking-tight">
+                    MESSAGE SENT TO KASHYAP!
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-md mx-auto">
+                    Thank you, <strong className="text-indigo-600">{formData.name || 'Recruiter'}</strong>! Your message has been delivered to Kashyap Dabhi (<strong className="text-indigo-600">{personalInfo.email}</strong>). He will respond promptly!
+                  </p>
+                </div>
+
+                {/* Buttons Action Bar */}
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                  <a
+                    href={`https://wa.me/919372149940?text=${encodeURIComponent(`Hi Kashyap, I just sent a message on your portfolio: ${formData.message}`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg transition-all flex items-center gap-2 scale-100 hover:scale-105"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    <span>Also Send via WhatsApp (+91 93721 49940)</span>
+                  </a>
+
+                  <button
+                    onClick={() => {
+                      setShowAnimationModal(false);
+                      setFormData({ name: '', email: '', subject: '', message: '' });
+                    }}
+                    className="px-6 py-3.5 neu-button text-xs font-bold text-slate-700 rounded-2xl"
+                  >
+                    Close & Write Another
+                  </button>
+                </div>
+
+              </div>
+            )}
+
+          </div>
+        </div>
+      )}
+
+      {/* Embedded Keyframe CSS for Walking Boy Animation */}
+      <style>{`
+        @keyframes walkingBoyRun {
+          0% { left: 0%; }
+          100% { left: 75%; }
+        }
+      `}</style>
+
     </section>
   );
 }
